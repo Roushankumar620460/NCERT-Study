@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -23,7 +24,9 @@ app.use(express.json());
    UPLOAD FOLDER
 ========================= */
 
-const uploadDir = path.join(process.cwd(), "uploads");
+const uploadDir = process.env.VERCEL
+  ? path.join("/tmp", "uploads")
+  : path.join(process.cwd(), "uploads");
 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -54,27 +57,22 @@ const pdfSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-
     classNo: {
       type: Number,
       required: true
     },
-
     subject: {
       type: String,
       required: true
     },
-
     chapter: {
       type: String,
       required: true
     },
-
     fileName: {
       type: String,
       required: true
     },
-
     fileUrl: {
       type: String,
       required: true
@@ -133,7 +131,6 @@ function authMiddleware(req, res, next) {
     );
 
     req.admin = decoded;
-
     next();
   } catch {
     return res.status(401).json({
